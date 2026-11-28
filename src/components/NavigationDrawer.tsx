@@ -2,6 +2,9 @@ import React from 'react';
 import { getRolePermissions, useInventoryStore, ActiveView } from '../store/inventoryStore';
 import { getDashboardCounts } from '../lib/inventory';
 
+// close helper: call item's own onClick then close the drawer
+// (items are defined below and call setMenuOpen(false) themselves)
+
 export default function NavigationDrawer() {
   const {
     isMenuOpen,
@@ -20,8 +23,13 @@ export default function NavigationDrawer() {
 
   const counts = getDashboardCounts(products);
   const permissions = getRolePermissions(currentUserRole);
+  const isAdmin = currentUserRole === 'Admin';
 
-  // Section 3: Exact 9 items required by master spec
+  const navigate = (fn: () => void) => {
+    fn();
+    setMenuOpen(false);
+  };
+
   const menuItems: Array<{
     id: ActiveView;
     number: number;
@@ -31,110 +39,118 @@ export default function NavigationDrawer() {
     badgeColor?: string;
     onClick: () => void;
     isActive: boolean;
+    adminOnly?: boolean;
   }> = [
     {
       id: 'dashboard',
       number: 1,
       title: 'Dashboard',
       icon: '📊',
-      onClick: () => {
-        resetFilters();
-        setActiveView('dashboard');
-      },
+      onClick: () => navigate(() => { resetFilters(); setActiveView('dashboard'); }),
       isActive: activeView === 'dashboard',
     },
     {
       id: 'inventory',
       number: 2,
-      title: 'Inventory',
+      title: 'All Inventory',
       icon: '📦',
       badge: counts.totalProducts,
       badgeColor: 'bg-neutral-800 text-white',
-      onClick: () => {
-        setSelectedStatus('all');
-        setSelectedCategory(null);
-        setActiveView('inventory');
-      },
+      onClick: () => navigate(() => { setSelectedStatus('all'); setSelectedCategory(null); setActiveView('inventory'); }),
       isActive: activeView === 'inventory' && selectedStatus === 'all',
     },
     {
-      id: 'add_item',
+      id: 'orders',
       number: 3,
+      title: 'Orders',
+      icon: '🛒',
+      onClick: () => navigate(() => setActiveView('orders')),
+      isActive: activeView === 'orders',
+      adminOnly: true,
+    },
+    {
+      id: 'staff',
+      number: 4,
+      title: 'Staff',
+      icon: '👥',
+      onClick: () => navigate(() => setActiveView('staff')),
+      isActive: activeView === 'staff',
+      adminOnly: true,
+    },
+    {
+      id: 'delivery_mgmt',
+      number: 5,
+      title: 'Deliveries',
+      icon: '🚚',
+      onClick: () => navigate(() => setActiveView('delivery_mgmt')),
+      isActive: activeView === 'delivery_mgmt',
+      adminOnly: true,
+    },
+    {
+      id: 'add_item',
+      number: 6,
       title: 'Add Item',
       icon: '➕',
       badgeColor: 'bg-red-600 text-white',
-      onClick: () => {
-        setActiveView('add_item');
-      },
+      onClick: () => navigate(() => setActiveView('add_item')),
       isActive: activeView === 'add_item',
     },
     {
       id: 'stock_out',
-      number: 4,
+      number: 7,
       title: 'Stock Out',
       icon: '📤',
-      onClick: () => {
-        setActiveView('stock_out');
-      },
+      onClick: () => navigate(() => setActiveView('stock_out')),
       isActive: activeView === 'stock_out',
     },
     {
       id: 'out_of_stock',
-      number: 5,
+      number: 8,
       title: 'Out of Stock',
       icon: '🛑',
       badge: counts.outOfStock,
       badgeColor: 'bg-red-600 text-white',
-      onClick: () => {
-        setActiveView('out_of_stock');
-      },
+      onClick: () => navigate(() => setActiveView('out_of_stock')),
       isActive: activeView === 'out_of_stock',
     },
     {
       id: 'low_stock',
-      number: 6,
+      number: 9,
       title: 'Low Stock',
       icon: '⚠️',
       badge: counts.lowStock,
       badgeColor: 'bg-amber-600 text-white',
-      onClick: () => {
-        setActiveView('low_stock');
-      },
+      onClick: () => navigate(() => setActiveView('low_stock')),
       isActive: activeView === 'low_stock',
     },
     {
       id: 'reports',
-      number: 7,
+      number: 10,
       title: 'Reports',
       icon: '📈',
-      onClick: () => {
-        setActiveView('reports');
-      },
+      onClick: () => navigate(() => setActiveView('reports')),
       isActive: activeView === 'reports',
     },
     {
       id: 'stock_history',
-      number: 8,
+      number: 11,
       title: 'Stock History',
       icon: '🕒',
-      onClick: () => {
-        setActiveView('stock_history');
-      },
+      onClick: () => navigate(() => setActiveView('stock_history')),
       isActive: activeView === 'stock_history',
     },
     {
       id: 'settings',
-      number: 9,
+      number: 12,
       title: 'Settings',
       icon: '⚙️',
-      onClick: () => {
-        setActiveView('settings');
-      },
+      onClick: () => navigate(() => setActiveView('settings')),
       isActive: activeView === 'settings',
     },
   ];
 
   const visibleMenuItems = menuItems.filter((item) => {
+    if (item.adminOnly && !isAdmin) return false;
     if (item.id === 'add_item') return permissions.canAddProduct;
     if (item.id === 'stock_out') return permissions.canManageStock;
     return true;
@@ -181,41 +197,52 @@ export default function NavigationDrawer() {
           </button>
         </div>
 
-        {/* Clean, Easy-to-Navigate Menu Items (1 to 9 as specified in Section 3) */}
+        {/* Clean, Easy-to-Navigate Menu Items */}
         <nav className="p-3 sm:p-4 flex-1 overflow-y-auto space-y-1">
           <div className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider px-3 pt-2 pb-1.5">
-            Main Menu
+            Navigation
           </div>
 
-          {visibleMenuItems.map((item, index) => {
+          {visibleMenuItems.map((item) => {
+            /* Visual separator before inventory-management items */
+            const isFirstMgmtItem = item.id === 'add_item';
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.onClick}
-                className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold transition-all text-left min-h-[48px] select-none active:scale-[0.98] ${
-                  item.isActive
-                    ? 'bg-neutral-900 text-white shadow-md'
-                    : 'text-neutral-700 hover:bg-red-50 hover:text-red-700'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-lg w-6 text-center">{item.icon}</span>
-                  <span className="text-sm">
-                    {index + 1}. {item.title}
-                  </span>
-                </div>
-
-                {item.badge !== undefined && (
-                  <span
-                    className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
-                      item.isActive ? 'bg-white text-neutral-900' : item.badgeColor || 'bg-neutral-200 text-neutral-800'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
+              <React.Fragment key={item.id}>
+                {isFirstMgmtItem && (
+                  <div className="pt-2 pb-1">
+                    <div className="border-t border-neutral-100" />
+                    <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider px-3 pt-2">
+                      Inventory
+                    </p>
+                  </div>
                 )}
-              </button>
+                <button
+                  type="button"
+                  onClick={item.onClick}
+                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-bold transition-all text-left min-h-[48px] select-none active:scale-[0.98] ${
+                    item.isActive
+                      ? 'bg-neutral-900 text-white shadow-md'
+                      : 'text-neutral-700 hover:bg-red-50 hover:text-red-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-lg w-6 text-center">{item.icon}</span>
+                    <span className="text-sm">
+                      {item.title}
+                    </span>
+                  </div>
+
+                  {item.badge !== undefined && (
+                    <span
+                      className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
+                        item.isActive ? 'bg-white text-neutral-900' : item.badgeColor || 'bg-neutral-200 text-neutral-800'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              </React.Fragment>
             );
           })}
 
