@@ -51,8 +51,8 @@ export default function CustomerDemoEntry({
   return (
     <div className="min-h-screen bg-neutral-100 text-neutral-900">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-neutral-950 text-white">
-        <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 py-2">
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex min-w-0 items-center gap-3 text-left" aria-label="Hawassa-Ketema home">
+        <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex min-w-0 items-center gap-2 text-left sm:gap-3" aria-label="Hawassa-Ketema home">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-700 font-black text-white">HK</span>
             <div className="min-w-0">
               <p className="truncate text-sm font-extrabold leading-tight sm:text-base">Hawassa-Ketema</p>
@@ -61,21 +61,21 @@ export default function CustomerDemoEntry({
           </button>
 
           <nav className="flex shrink-0 items-center gap-1" aria-label="Storefront navigation">
-            <button type="button" aria-label="Home" aria-current="page" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="inline-flex items-center gap-1.5 border-b-2 border-red-600 px-2 py-2 text-xs font-bold text-white sm:px-3 sm:text-sm">
+            <button type="button" aria-label="Home" aria-current="page" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hidden items-center gap-1.5 border-b-2 border-red-600 px-2 py-2 text-xs font-bold text-white sm:px-3 sm:text-sm md:inline-flex">
               <Home size={16} /><span className="hidden sm:inline">Home</span>
             </button>
-            <button type="button" aria-label="Catalog" onClick={() => onSelectTab('catalog')} className="inline-flex items-center gap-1.5 rounded px-2 py-2 text-xs font-bold text-neutral-300 transition hover:text-white sm:px-3 sm:text-sm">
+            <button type="button" aria-label="Catalog" onClick={() => onSelectTab('catalog')} className="hidden items-center gap-1.5 rounded px-2 py-2 text-xs font-bold text-neutral-300 transition hover:text-white sm:px-3 sm:text-sm md:inline-flex">
               <LayoutGrid size={16} /><span className="hidden sm:inline">Catalog</span>
             </button>
-            <button type="button" aria-label="Saved products" onClick={() => onSelectTab('wishlist')} className="inline-flex items-center gap-1.5 rounded px-2 py-2 text-xs font-bold text-neutral-300 transition hover:text-white sm:px-3 sm:text-sm">
+            <button type="button" aria-label="Saved products" onClick={() => onSelectTab('wishlist')} className="hidden items-center gap-1.5 rounded px-2 py-2 text-xs font-bold text-neutral-300 transition hover:text-white sm:px-3 sm:text-sm md:inline-flex">
               <Heart size={16} /><span className="hidden sm:inline">Saved</span>
             </button>
-            <button type="button" aria-label={`Cart, ${cartCount} items`} onClick={() => onSelectTab('cart')} className="inline-flex items-center gap-1.5 rounded px-2 py-2 text-xs font-bold text-neutral-300 transition hover:text-white sm:px-3 sm:text-sm">
+            <button type="button" aria-label={`Cart, ${cartCount} items`} onClick={() => onSelectTab('cart')} className="inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-2 text-xs font-bold text-neutral-300 transition hover:text-white sm:px-3 sm:text-sm">
               <ShoppingCart size={16} /><span className="hidden sm:inline">Cart</span><span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-700 px-1 text-[10px]">{cartCount}</span>
             </button>
           </nav>
 
-          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+          <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-4">
             <form onSubmit={submitSearch} role="search" className="hidden min-w-0 sm:block">
               <label className="flex h-9 w-40 items-center gap-2 rounded-full bg-white/10 px-3 text-neutral-300 focus-within:ring-2 focus-within:ring-red-500 md:w-48 lg:w-56">
                 <Search size={15} className="shrink-0" />
@@ -88,7 +88,7 @@ export default function CustomerDemoEntry({
                 />
               </label>
             </form>
-            <button type="button" onClick={onAccount} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-neutral-200 transition hover:text-white sm:text-sm" aria-label="Account">
+            <button type="button" onClick={onAccount} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-neutral-200 transition hover:text-white sm:text-sm" aria-label="Sign in">
               <UserRound size={16} /><span className="hidden md:inline">Sign in</span>
             </button>
           </div>

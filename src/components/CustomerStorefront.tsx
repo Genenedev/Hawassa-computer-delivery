@@ -325,18 +325,18 @@ export default function CustomerStorefront() {
   return (
     <div className="min-h-screen bg-neutral-100 text-neutral-900">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-neutral-950 text-white">
-        <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Settings sidebar icon — top left */}
+        <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+          {/* Mobile menu (☰) / settings sidebar icon — top left */}
           <button
             type="button"
             onClick={() => setSettingsPanelOpen(true)}
             className="shrink-0 rounded-lg p-2 text-neutral-300 transition hover:bg-neutral-800 hover:text-white"
-            aria-label="Open settings"
+            aria-label="Open menu and settings"
           >
             <Menu size={20} />
           </button>
 
-          <button type="button" onClick={() => { setActiveTab('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex min-w-0 items-center gap-3 text-left" aria-label="Hawassa-Ketema catalog">
+          <button type="button" onClick={() => { setActiveTab('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex min-w-0 items-center gap-2 text-left sm:gap-3" aria-label="Hawassa-Ketema catalog">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-700 font-black text-white">HK</span>
             <div className="min-w-0">
               <p className="truncate text-sm font-extrabold leading-tight sm:text-base">Hawassa-Ketema</p>
@@ -345,26 +345,27 @@ export default function CustomerStorefront() {
           </button>
 
           <nav className="flex shrink-0 items-center gap-1" aria-label="Customer navigation">
-            <button type="button" onClick={() => { setActiveTab('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm ${activeTab === 'catalog' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label="Home" aria-current={activeTab === 'catalog' ? 'page' : undefined}>
+            <button type="button" onClick={() => { setActiveTab('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`hidden items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm md:inline-flex ${activeTab === 'catalog' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label="Home" aria-current={activeTab === 'catalog' ? 'page' : undefined}>
               <Store size={16} /><span className="hidden sm:inline">Shop</span>
             </button>
-            <button type="button" onClick={() => setActiveTab('wishlist')} className={`inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm ${activeTab === 'wishlist' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label={`Saved products, ${wishlist.length} items`} title="Saved products">
+            <button type="button" onClick={() => setActiveTab('wishlist')} className={`hidden items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm md:inline-flex ${activeTab === 'wishlist' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label={`Saved products, ${wishlist.length} items`} title="Saved products">
               <Heart size={16} /><span className="hidden sm:inline">Saved</span>
             </button>
-            <button type="button" onClick={() => setActiveTab('orders')} className={`inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm ${activeTab === 'orders' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label="Orders" title="Orders">
+            <button type="button" onClick={() => setActiveTab('orders')} className={`hidden items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm md:inline-flex ${activeTab === 'orders' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label="Orders" title="Orders">
               <PackageCheck size={16} /><span className="hidden sm:inline">Orders</span>
             </button>
-            <button type="button" onClick={() => setActiveTab('cart')} className={`inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm ${activeTab === 'cart' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label={`Cart, ${cartCount} items`} title="Cart">
+            <button type="button" onClick={() => setActiveTab('cart')} className={`inline-flex shrink-0 items-center gap-1.5 px-2 py-2 text-xs font-bold sm:px-3 sm:text-sm ${activeTab === 'cart' ? 'border-b-2 border-red-600 text-white' : 'rounded text-neutral-300 transition hover:text-white'}`} aria-label={`Cart, ${cartCount} items`} title="Cart">
               <ShoppingBag size={16} /><span className="hidden sm:inline">Cart</span><span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-700 px-1 text-[10px]">{cartCount}</span>
             </button>
           </nav>
 
-          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+          <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-4">
             <label className="hidden h-9 w-40 items-center gap-2 rounded-full bg-white/10 px-3 text-neutral-300 focus-within:ring-2 focus-within:ring-red-500 sm:flex md:w-48 lg:w-56">
               <Search size={15} className="shrink-0" />
               <input value={search} onChange={(event) => { setSearch(event.target.value); setActiveTab('catalog'); }} placeholder="Search products..." aria-label="Search products" className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-neutral-400" />
             </label>
-            {authenticated && <button type="button" onClick={() => { clearSession(); setAuthenticated(false); setCustomer(null); setOrders([]); }} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-neutral-200 transition hover:text-white sm:text-sm"><LogOut size={16} /><span className="hidden sm:inline">Sign out</span></button>}
+            {authenticated && <button type="button" onClick={() => { clearSession(); setAuthenticated(false); setCustomer(null); setOrders([]); }} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-neutral-200 transition hover:text-white sm:text-sm" aria-label="Sign out"><LogOut size={16} /><span className="hidden sm:inline">Sign out</span></button>}
+            {!authenticated && <button type="button" onClick={openAccount} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-neutral-200 transition hover:text-white sm:text-sm" aria-label="Sign in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span className="hidden sm:inline">Sign in</span></button>}
           </div>
         </div>
       </header>
@@ -485,6 +486,8 @@ export default function CustomerStorefront() {
         authenticated={authenticated}
         customerName={customer?.name ?? ''}
         customerPhone={customerPhone}
+        activeTab={activeTab}
+        onNavigateTab={(tab) => { setActiveTab(tab); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
         onSignIn={() => { setSettingsPanelOpen(false); openAccount(); }}
         onSignOut={() => {
           clearSession();

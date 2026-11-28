@@ -1,15 +1,21 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import React, { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
+  Heart,
   Lock,
   LogIn,
   LogOut,
+  PackageCheck,
   Settings,
+  ShoppingBag,
+  Store,
   User,
   X,
 } from 'lucide-react';
 import { ApiUser, saveSession, updateProfile } from '../lib/api';
+
+export type SettingsNavTab = 'catalog' | 'wishlist' | 'orders' | 'cart';
 
 interface Props {
   open: boolean;
@@ -17,6 +23,8 @@ interface Props {
   authenticated: boolean;
   customerName: string;
   customerPhone: string;
+  activeTab?: string;
+  onNavigateTab?: (tab: SettingsNavTab) => void;
   onSignIn: () => void;
   onSignOut: () => void;
   onProfileUpdated: (user: ApiUser) => void;
@@ -28,6 +36,8 @@ export default function CustomerSettingsPanel({
   authenticated,
   customerName,
   customerPhone,
+  activeTab,
+  onNavigateTab,
   onSignIn,
   onSignOut,
   onProfileUpdated,
@@ -152,6 +162,30 @@ export default function CustomerSettingsPanel({
 
         {/* ── Scrollable body ── */}
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-3">
+
+          {/* ── Mobile nav links (hidden on md+) ── */}
+          {onNavigateTab && (
+            <nav aria-label="Mobile navigation" className="rounded-2xl border border-neutral-800 overflow-hidden md:hidden">
+              {(
+                [
+                  { tab: 'catalog',  icon: <Store size={15} className="text-red-400" />,       label: 'Shop' },
+                  { tab: 'wishlist', icon: <Heart size={15} className="text-red-400" />,        label: 'Saved' },
+                  { tab: 'orders',   icon: <PackageCheck size={15} className="text-red-400" />, label: 'Orders' },
+                  { tab: 'cart',     icon: <ShoppingBag size={15} className="text-red-400" />,  label: 'Cart' },
+                ] as Array<{ tab: SettingsNavTab; icon: React.ReactNode; label: string }>
+              ).map(({ tab, icon, label }) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => { onNavigateTab(tab); onClose(); }}
+                  className={`flex w-full items-center gap-3 px-4 py-3.5 text-sm font-bold transition hover:bg-neutral-800/60 ${activeTab === tab ? 'text-white bg-neutral-800/40' : 'text-neutral-300'}`}
+                >
+                  {icon} {label}
+                  {activeTab === tab && <ChevronRight size={14} className="ml-auto text-neutral-400" />}
+                </button>
+              ))}
+            </nav>
+          )}
 
           {/* User info chip */}
           {authenticated && (
