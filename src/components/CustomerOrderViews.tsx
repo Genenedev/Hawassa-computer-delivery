@@ -1195,53 +1195,59 @@ export function CustomerCheckout({
           <button type="button" onClick={onBrowseCatalog} className="mt-4 rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-bold text-white">Browse catalog</button>
         </div>
       ) : (
-        <div className="grid lg:grid-cols-[1fr_360px] gap-5 items-start">
-          <div className="space-y-3">
+        <div className="grid w-full min-w-0 lg:grid-cols-[1fr_360px] gap-5 items-start">
+          <div className="w-full min-w-0 space-y-3">
             {cartLines.map(({ product, quantity }) => (
-              <div key={product.id} className="bg-white border border-neutral-200 rounded-2xl p-3 flex gap-4 items-center">
-                <div className="w-24 h-20 rounded-xl overflow-hidden bg-neutral-100 shrink-0"><ProductImage product={product} /></div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-bold truncate">{product.name}</h2>
-                  <p className="text-sm text-neutral-600">{formatCustomerPrice(product.price)} · {product.stockQuantity} available</p>
+              <div key={product.id} className="w-full min-w-0 box-border bg-white border border-neutral-200 rounded-2xl p-3 flex flex-col sm:flex-row gap-3 sm:gap-4">
+                {/* Product image */}
+                <div className="w-full h-40 sm:w-24 sm:h-20 shrink-0 rounded-xl overflow-hidden bg-neutral-100">
+                  <ProductImage product={product} />
                 </div>
-                <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => onUpdateCart(product, -1)} className="h-9 w-9 rounded-xl border border-neutral-300 flex items-center justify-center"><Minus size={16} /></button>
-                  <span className="w-5 text-center font-bold">{quantity}</span>
-                  <button type="button" onClick={() => onUpdateCart(product, 1)} disabled={quantity >= product.stockQuantity} className="h-9 w-9 rounded-xl border border-neutral-300 flex items-center justify-center disabled:opacity-40"><Plus size={16} /></button>
+                {/* Product info + quantity controls in one row on mobile */}
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-bold break-words leading-snug">{product.name}</h2>
+                    <p className="mt-0.5 text-sm text-neutral-600">{formatCustomerPrice(product.price)} · {product.stockQuantity} available</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                    <button type="button" onClick={() => onUpdateCart(product, -1)} className="h-9 w-9 rounded-xl border border-neutral-300 flex items-center justify-center" aria-label={`Remove one ${product.name}`}><Minus size={16} /></button>
+                    <span className="min-w-[1.25rem] text-center font-bold">{quantity}</span>
+                    <button type="button" onClick={() => onUpdateCart(product, 1)} disabled={quantity >= product.stockQuantity} className="h-9 w-9 rounded-xl border border-neutral-300 flex items-center justify-center disabled:opacity-40" aria-label={`Add one ${product.name}`}><Plus size={16} /></button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <form onSubmit={onPlaceOrder} className="bg-white border border-neutral-200 rounded-2xl p-5 space-y-3">
+          <form onSubmit={onPlaceOrder} className="w-full min-w-0 box-border bg-white border border-neutral-200 rounded-2xl p-4 sm:p-5 space-y-3">
             <h2 className="font-extrabold text-lg">Delivery details</h2>
-            <label className="block text-xs font-semibold text-neutral-600">Full name<input required value={checkout.name} onChange={e => onCheckoutChange({name:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
-            <label className="block text-xs font-semibold text-neutral-600">Email<input required type="email" value={checkout.email} onChange={e => onCheckoutChange({email:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
-            <label className="block text-xs font-semibold text-neutral-600">Phone<input required type="tel" value={checkout.phone} onChange={e => onCheckoutChange({phone:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
-            <label className="block text-xs font-semibold text-neutral-600">Delivery address<textarea required rows={2} value={checkout.address} onChange={e => onCheckoutChange({address:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
-            <label className="block text-xs font-semibold text-neutral-600">Payment method<select value={checkout.paymentMethod} onChange={e => onCheckoutChange({paymentMethod:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900"><option>Cash on delivery</option><option>Bank transfer</option><option>Pay on pickup</option></select></label>
-            {checkout.paymentMethod==='Bank transfer' && <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 space-y-2 text-sm">
+            <label className="block text-xs font-semibold text-neutral-600">Full name<input required value={checkout.name} onChange={e => onCheckoutChange({name:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
+            <label className="block text-xs font-semibold text-neutral-600">Email<input required type="email" value={checkout.email} onChange={e => onCheckoutChange({email:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
+            <label className="block text-xs font-semibold text-neutral-600">Phone<input required type="tel" value={checkout.phone} onChange={e => onCheckoutChange({phone:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
+            <label className="block text-xs font-semibold text-neutral-600">Delivery address<textarea required rows={2} value={checkout.address} onChange={e => onCheckoutChange({address:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 px-3 py-2.5 text-sm text-neutral-900" /></label>
+            <label className="block text-xs font-semibold text-neutral-600">Payment method<select value={checkout.paymentMethod} onChange={e => onCheckoutChange({paymentMethod:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900"><option>Cash on delivery</option><option>Bank transfer</option><option>Pay on pickup</option></select></label>
+            {checkout.paymentMethod==='Bank transfer' && <div className="w-full min-w-0 box-border rounded-xl border border-blue-200 bg-blue-50 p-3 space-y-2 text-sm">
               <p className="font-extrabold text-blue-950">Transfer payment details</p>
               <p><strong>Bank:</strong> {paymentInstructions.bankName}</p><p><strong>Account name:</strong> {paymentInstructions.accountName}</p><BankAccountNumber accountNumber={paymentInstructions.accountNumber} fallback="Store has not configured its account yet" /><p className="text-xs text-blue-900">{paymentInstructions.instructions}</p>
               <p className="font-bold text-blue-950">Exact amount due: {formatCustomerPrice(cartTotal)}</p>
               <p className="text-xs text-blue-900">Transfer the exact order amount, then enter your transaction details below.</p>
               <label className="block text-xs font-semibold text-blue-950">Bank or wallet
-                <select required value={checkout.bank} onChange={e => onCheckoutChange({bank:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900">
+                <select required value={checkout.bank} onChange={e => onCheckoutChange({bank:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900">
                   {paymentBankOptions.map(bank => <option key={bank.value} value={bank.value}>{bank.label}</option>)}
                 </select>
               </label>
               <label className="block text-xs font-semibold text-blue-950">Bank transaction reference
-                <input required minLength={5} maxLength={180} value={checkout.bankTransactionReference} onChange={e => onCheckoutChange({bankTransactionReference:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900" />
+                <input required minLength={5} maxLength={180} value={checkout.bankTransactionReference} onChange={e => onCheckoutChange({bankTransactionReference:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900" />
               </label>
               <label className="block text-xs font-semibold text-blue-950">Sender name
-                <input maxLength={120} value={checkout.senderName} onChange={e => onCheckoutChange({senderName:e.target.value})} className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900" />
+                <input maxLength={120} value={checkout.senderName} onChange={e => onCheckoutChange({senderName:e.target.value})} className="mt-1 w-full min-w-0 box-border rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900" />
               </label>
               <label className="block text-xs font-semibold text-blue-950">Receipt image (JPG, PNG, WebP, PDF; max 5 MB)
                 <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => onCheckoutChange({receiptFile:e.target.files?.[0] || null})} className="mt-1 block w-full text-xs text-neutral-900" />
               </label>
             </div>}
-            <div className="border-t border-neutral-200 pt-3 flex justify-between font-black"><span>Order total</span><span>{formatCustomerPrice(cartTotal)}</span></div>
-            <button type="submit" disabled={placingOrder} className="w-full rounded-xl bg-red-700 px-4 py-3 font-bold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-70 flex items-center justify-center gap-2">{placingOrder?<><LoaderCircle size={17} className="animate-spin" /> Placing order...</>:<><CreditCard size={17} /> {isDemo ? 'Place demo order' : 'Place order'}</>}</button>
+            <div className="border-t border-neutral-200 pt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 font-black"><span>Order total</span><span>{formatCustomerPrice(cartTotal)}</span></div>
+            <button type="submit" disabled={placingOrder} className="w-full min-w-0 box-border rounded-xl bg-red-700 px-4 py-3 font-bold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-70 flex items-center justify-center gap-2">{placingOrder?<><LoaderCircle size={17} className="animate-spin" /> Placing order...</>:<><CreditCard size={17} /> {isDemo ? 'Place demo order' : 'Place order'}</>}</button>
           </form>
         </div>
       )}
