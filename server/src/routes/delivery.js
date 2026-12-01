@@ -75,7 +75,8 @@ router.patch('/:orderId/status', authenticate, requireRole('delivery_person'), a
     const { rows: foundRows } = await client.query(
       `SELECT o.id, o.order_number AS "orderNumber", o.status,
               o.delivery_status AS "deliveryStatus", o.delivery_note AS "deliveryNote",
-              o.failure_reason AS "failureReason", u.email AS "customerEmail"
+              o.failure_reason AS "failureReason", o.payment_method AS "paymentMethod",
+              o.customer_id AS "customerId", u.email AS "customerEmail"
        FROM orders o
        JOIN users u ON u.id=o.customer_id
        WHERE o.id=$1 AND o.delivery_person_id=$2
@@ -128,6 +129,42 @@ router.patch('/:orderId/status', authenticate, requireRole('delivery_person'), a
        VALUES($1, $2, $2, $3, $4, $5)`,
       [orderId, req.user.id, found.deliveryStatus, deliveryStatus, note || ''],
     );
+
+    // Auto-mark payment as paid for Cash on delivery / Pay on pickup orders
+    // when the delivery person confirms delivery. Bank transfers are pre-verified
+    // separately; skip them to avoid overwriting the receipt verification flow.
+    if (
+      deliveryStatus === 'delivered'
+      && found.paymentMethod !== 'Bank transfer'
+      && found.paymentMethod !== 'Manual bank transfer'
+    ) {
+      const { rows: existingPayment } = await client.query(
+        `SELECT id, status FROM order_payments
+         WHERE order_id=$1 ORDER BY created_at DESC LIMIT 1`,
+        [orderId],
+      );
+      if (!existingPayment[0]) {
+        // No payment row yet — insert a verified one now
+        await client.query(
+          `INSERT INTO order_payments(
+             order_id, customer_id, bank_code, transaction_reference,
+             sender_name, status, review_note, verified_at
+           ) VALUES($1, $2, 'cod', $3, '', 'verified', 'Auto-verified on delivery', NOW())`,
+          [orderId, found.customerId, `COD-${found.orderNumber}`],
+        );
+      } else if (existingPayment[0].status !== 'verified') {
+        // A row exists but isn't verified yet — update it
+        await client.query(
+          `UPDATE order_payments
+           SET status='verified', review_note='Auto-verified on delivery',
+               verified_at=NOW(), updated_at=NOW()
+           WHERE id=$1`,
+          [existingPayment[0].id],
+        );
+      }
+      // If already verified, leave it untouched.
+    }
+
     await client.query('COMMIT');
     delivery = rows[0];
   } catch (error) {
